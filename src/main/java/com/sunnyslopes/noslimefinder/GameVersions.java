@@ -21,10 +21,11 @@ public final class GameVersions {
         new Option("1.21.4", "1.21.4"),
         new Option("1.21.5~26.1", "26.1"),
         new Option("26.2", "26.2"),
-        new Option("26.3", "26.3")
+        new Option("26.3", "26.3"),
+        new Option("26.4", "26.4")
     );
 
-    public static final String DEFAULT_LABEL = "26.3";
+    public static final String DEFAULT_LABEL = "26.4";
 
     public static Option find(String label) {
         if (label == null) return null;
@@ -36,7 +37,7 @@ public final class GameVersions {
 
     public static String mcForLabel(String label) {
         Option o = find(label);
-        return o == null ? "26.1" : o.mc();
+        return o == null ? "26.4" : o.mc();
     }
 
     private GameVersions() {}

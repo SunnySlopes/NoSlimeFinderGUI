@@ -111,11 +111,11 @@ Fixed pipeline (no fast-mode checkbox):
 
 ## 版本 / Game versions
 
-版本下拉固定为 8 组（没有"显示全部版本"按钮）：
+版本下拉固定为 9 组（没有"显示全部版本"按钮）：
 
 | 下拉显示 / Label | 代表版本 / Representative | 说明 |
 |---|---|---|
-| `1.18` | `MC_1_18` | 无 deep_dark / mangrove / cherry / pale_garden / sulfur_caves / dappled_forest |
+| `1.18` | `MC_1_18` | 无 deep_dark / mangrove / cherry / pale_garden / sulfur_caves / dappled_forest / ice_caves |
 | `1.19` | `MC_1_19_2` | + deep_dark, mangrove_swamp |
 | `1.20` | `MC_1_19_4` | 群系集合同 1.19 |
 | `1.21~1.21.3` | `MC_1_21_3` | 合并 1.20.6~1.21.3；+ cherry_grove |
@@ -123,9 +123,10 @@ Fixed pipeline (no fast-mode checkbox):
 | `1.21.5~26.1` | `MC_26_1` | 合并 1.21.5~26.1；btree215 |
 | `26.2` | `MC_26_2` | + sulfur_caves |
 | `26.3` | `MC_26_3` | + dappled_forest |
+| `26.4` | `MC_26_4` | + ice_caves；btree264 |
 
 - **1.21.4 不能并入 26.1**（实测生成有少量差异）。
-- 默认版本为 `26.3`。
+- 默认版本为 `26.4`。
 - 史莱姆区块判定与版本无关；版本只影响群系与避开面积。
 
 - **1.21.4 cannot be merged into 26.1** (small generation differences).
@@ -134,7 +135,7 @@ Fixed pipeline (no fast-mode checkbox):
 ## 避开群系 / Biome avoidance
 
 - 可搜索/过滤的多选列表（复选框），按群系 ID 从高到低排列。
-- 分组显示：**必选**（蘑菇岛、深暗之域）、**河流**（河流、冻河）、**洞穴**（溶洞、繁茂洞穴、硫磺洞穴）、**海洋**（所有海洋群系）、**默认**（其余群系）；每组都有“全选/全不选”。
+- 分组显示：**必选**（蘑菇岛、深暗之域）、**河流**（河流、冻河）、**洞穴**（溶洞、繁茂洞穴、硫磺洞穴、冰封洞穴）、**海洋**（所有海洋群系）、**默认**（其余群系）；每组都有“全选/全不选”。
 - 首次启动默认只选中“必选”组的 2 个群系，其余不选；如果之前保存过选择，则沿用保存的选择。
 - 只显示当前版本主世界实际存在的群系；下界/末地/1.17 及以前独有群系（如蘑菇岛岸 `mushroom_field_shore`）不出现。
 - 中文界面显示中文群系名（`biome_zh.properties`，参考 `locales/zh.json`）。
@@ -143,7 +144,7 @@ Fixed pipeline (no fast-mode checkbox):
   `preset.<key>.label=...` + `preset.<key>.biomes=...`；当前文件只有注释，等你提供预设内容后填入即可。
 
 - Searchable multi-select list; sorted by biome ID descending.
-- Groups: **Required** (mushroom_fields, deep_dark), **Rivers** (river, frozen_river), **Caves** (dripstone_caves, lush_caves, sulfur_caves), **Ocean** (all ocean biomes), **Default** (everything else); each group has All/None.
+- Groups: **Required** (mushroom_fields, deep_dark), **Rivers** (river, frozen_river), **Caves** (dripstone_caves, lush_caves, sulfur_caves, ice_caves), **Ocean** (all ocean biomes), **Default** (everything else); each group has All/None.
 - On first launch, only the 2 Required biomes are selected by default; other groups are not selected. A previously saved selection is restored instead.
 - Only biomes that actually exist in the selected version and are Overworld; Nether/End/pre-1.18-only biomes (e.g. `mushroom_field_shore`) are hidden.
 - Chinese biome names in the Chinese UI.

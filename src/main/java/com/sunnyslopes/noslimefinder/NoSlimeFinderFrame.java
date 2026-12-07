@@ -472,7 +472,8 @@ public class NoSlimeFinderFrame extends JFrame {
         }
         if ("dripstone_caves".equals(english)
             || "lush_caves".equals(english)
-            || "sulfur_caves".equals(english)) {
+            || "sulfur_caves".equals(english)
+            || "ice_caves".equals(english)) {
             return 2;
         }
         if (english.contains("ocean")) {
@@ -865,11 +866,11 @@ public class NoSlimeFinderFrame extends JFrame {
 
     private void updateProgress(NoSlimeFinderSearchRunner.ProgressInfo info) {
         int stage = info.stage();
+        // Base reports BIOME (8) for avoid-biome work; 3/4 are legacy aliases.
         String stageName = switch (stage) {
             case 1 -> getString("progress.stage1");
             case 2 -> getString("progress.stage2");
-            case 3 -> getString("progress.stage3");
-            case 4 -> getString("progress.stage4");
+            case 3, 4, 8 -> getString("progress.stage8");
             case 6 -> getString("progress.stage6");
             case 7 -> getString("progress.stage7");
             default -> getString("progress.stage5");
