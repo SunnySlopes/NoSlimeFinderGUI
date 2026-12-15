@@ -75,7 +75,8 @@ public class NoSlimeFinderSearchRunner {
 
     public boolean startSearch(long seed, int minX, int maxX, int minZ, int maxZ,
                                int threads, String mcVersion, int biomeY,
-                               int[] avoidBiomeIds, int maxResults, int minArea,
+                               int[] avoidBiomeIds, int maxResults,
+                               int outer, int outerSquare, int excludeInner,
                                Consumer<ProgressInfo> progressCallback,
                                Consumer<List<SlimeResult>> resultCallback,
                                Consumer<String> errorCallback) {
@@ -91,7 +92,8 @@ public class NoSlimeFinderSearchRunner {
         runStartMs = System.currentTimeMillis();
 
         Thread worker = new Thread(() -> runSearch(seed, minX, maxX, minZ, maxZ,
-            threads, mcVersion, biomeY, avoidBiomeIds, maxResults, minArea,
+            threads, mcVersion, biomeY, avoidBiomeIds, maxResults,
+            outer, outerSquare, excludeInner,
             progressCallback, resultCallback, errorCallback), "noslimefinder-search");
         worker.setDaemon(true);
         worker.start();
@@ -100,7 +102,8 @@ public class NoSlimeFinderSearchRunner {
 
     private void runSearch(long seed, int minX, int maxX, int minZ, int maxZ,
                            int threads, String mcVersion, int biomeY,
-                           int[] avoidBiomeIds, int maxResults, int minArea,
+                           int[] avoidBiomeIds, int maxResults,
+                           int outer, int outerSquare, int excludeInner,
                            Consumer<ProgressInfo> progressCallback,
                            Consumer<List<SlimeResult>> resultCallback,
                            Consumer<String> errorCallback) {
@@ -154,7 +157,8 @@ public class NoSlimeFinderSearchRunner {
         int[] raw = null;
         try {
             raw = NoSlimeFinderBridge.slimeSearch(seed, minX, maxX, minZ, maxZ,
-                threads, mcVersion, biomeY, avoidBiomeIds, maxResults, minArea);
+                threads, mcVersion, biomeY, avoidBiomeIds, maxResults,
+                outer, outerSquare, excludeInner);
             if (raw != null && resultCallback != null) {
                 List<SlimeResult> results = new ArrayList<>(raw.length / 7);
                 for (int i = 0; i + 6 < raw.length; i += 7) {

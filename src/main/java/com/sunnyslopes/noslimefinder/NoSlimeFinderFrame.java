@@ -26,20 +26,23 @@ public class NoSlimeFinderFrame extends JFrame {
     private static final int DEFAULT_SIDE = DEFAULT_MAX_X - DEFAULT_MIN_X + 1;
     private static final int FIXED_RESULTS = NoSlimeFinderSearchRunner.DEFAULT_MAX_RESULTS;
     private static final int DEFAULT_Y = -63;
-    private static final int DEFAULT_MIN_AREA = 49000;
-    private static final int MAX_AREA = 49640;
+    private static final int DEFAULT_RANGE_OUTER = 128;
+    private static final int RANGE_OUTER_MIN = 1;
+    private static final int RANGE_OUTER_MAX = 512;
+    private static final int RANGE_INNER = 24;
 
     private ResourceBundle messages;
     private Locale locale;
     private Font loadedFont;
 
     private JLabel seedLabel, threadsLabel, versionLabel, biomeYLabel, avoidLabel,
-        minAreaLabel, squareSideLabel, minXLabel, maxXLabel, minZLabel, maxZLabel,
+        rangeSquareLabel, rangeOuterLabel, rangeExclude24Label,
+        squareSideLabel, minXLabel, maxXLabel, minZLabel, maxZLabel,
         languageLabel, biomeSummaryLabel, elapsedLabel, remainingLabel,
         creditAuthorLabel, creditSlimeLabel, creditBiomesLabel;
-    private JTextField seedField, threadsField, biomeYField, minAreaField,
+    private JTextField seedField, threadsField, biomeYField, rangeOuterField,
         squareSideField, minXField, maxXField, minZField, maxZField;
-    private JCheckBox squareSideCheck;
+    private JCheckBox rangeSquareCheck, rangeExclude24Check, squareSideCheck;
     private JComboBox<String> versionCombo, languageCombo;
     private JButton biomeButton, startButton, pauseButton, stopButton, resetButton,
         borderButton, exportButton, sortAreaButton, sortDistanceButton;
@@ -187,8 +190,18 @@ public class NoSlimeFinderFrame extends JFrame {
         biomeRow.add(biomeSummaryLabel, BorderLayout.CENTER);
         avoidLabel = addRow(inputPanel, gbc, row++, "label.avoid", biomeRow);
 
-        minAreaField = new JTextField(String.valueOf(DEFAULT_MIN_AREA), 20);
-        minAreaLabel = addRow(inputPanel, gbc, row++, "label.minArea", minAreaField);
+        rangeSquareCheck = new JCheckBox();
+        rangeSquareCheck.setFont(loadedFont);
+        rangeSquareCheck.setSelected(false);
+        rangeSquareLabel = addRow(inputPanel, gbc, row++, "label.rangeSquare", rangeSquareCheck);
+
+        rangeOuterField = new JTextField(String.valueOf(DEFAULT_RANGE_OUTER), 20);
+        rangeOuterLabel = addRow(inputPanel, gbc, row++, "label.rangeOuter", rangeOuterField);
+
+        rangeExclude24Check = new JCheckBox();
+        rangeExclude24Check.setFont(loadedFont);
+        rangeExclude24Check.setSelected(true);
+        rangeExclude24Label = addRow(inputPanel, gbc, row++, "label.rangeExclude24", rangeExclude24Check);
 
         squareSideCheck = new JCheckBox();
         squareSideCheck.setFont(loadedFont);
@@ -383,7 +396,7 @@ public class NoSlimeFinderFrame extends JFrame {
             }
         };
         for (JTextField f : new JTextField[]{seedField, threadsField, biomeYField,
-            minAreaField, squareSideField, minXField, maxXField, minZField, maxZField}) {
+            rangeOuterField, squareSideField, minXField, maxXField, minZField, maxZField}) {
             f.addFocusListener(fa);
         }
     }
@@ -732,7 +745,9 @@ public class NoSlimeFinderFrame extends JFrame {
         final long seed;
         final int threads;
         final int biomeY;
-        final int minArea;
+        final int outer;
+        final int outerSquare;
+        final int excludeInner;
         final int minX, maxX, minZ, maxZ;
         try {
             seed = Long.parseLong(seedField.getText().trim());
@@ -776,17 +791,25 @@ public class NoSlimeFinderFrame extends JFrame {
             return;
         }
         try {
-            minArea = Integer.parseInt(minAreaField.getText().trim());
+            outer = Integer.parseInt(rangeOuterField.getText().trim());
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, getString("error.minArea"),
+            JOptionPane.showMessageDialog(this, getString("error.rangeOuter"),
                 getString("window.title"), JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if (minArea < 0 || minArea > MAX_AREA) {
-            JOptionPane.showMessageDialog(this, getString("error.minArea"),
+        if (outer < RANGE_OUTER_MIN || outer > RANGE_OUTER_MAX) {
+            JOptionPane.showMessageDialog(this, getString("error.rangeOuter"),
                 getString("window.title"), JOptionPane.ERROR_MESSAGE);
             return;
         }
+        outerSquare = rangeSquareCheck.isSelected() ? 1 : 0;
+        excludeInner = rangeExclude24Check.isSelected() ? 1 : 0;
+        if (excludeInner != 0 && outer <= RANGE_INNER) {
+            JOptionPane.showMessageDialog(this, getString("error.rangeOuterTooSmall"),
+                getString("window.title"), JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        rangeOuterField.setText(String.valueOf(outer));
         try {
             minX = Integer.parseInt(minXField.getText().trim());
             maxX = Integer.parseInt(maxXField.getText().trim());
@@ -836,7 +859,7 @@ public class NoSlimeFinderFrame extends JFrame {
         saveConfig();
 
         boolean started = runner.startSearch(seed, minX, maxX, minZ, maxZ, threads,
-            mc, biomeY, avoid, FIXED_RESULTS, minArea,
+            mc, biomeY, avoid, FIXED_RESULTS, outer, outerSquare, excludeInner,
             info -> SwingUtilities.invokeLater(() -> {
                 if (token != searchToken.get()) return;
                 updateProgress(info);
@@ -912,7 +935,9 @@ public class NoSlimeFinderFrame extends JFrame {
         threadsField.setEnabled(enabled);
         versionCombo.setEnabled(enabled);
         biomeYField.setEnabled(enabled);
-        minAreaField.setEnabled(enabled);
+        rangeSquareCheck.setEnabled(enabled);
+        rangeOuterField.setEnabled(enabled);
+        rangeExclude24Check.setEnabled(enabled);
         biomeButton.setEnabled(enabled);
         squareSideCheck.setEnabled(enabled);
         squareSideField.setEnabled(enabled && squareSideCheck.isSelected());
@@ -972,9 +997,18 @@ public class NoSlimeFinderFrame extends JFrame {
             .thenComparingInt(r -> r.z);
     }
 
+    private int currentBiomeY() {
+        try {
+            return Integer.parseInt(biomeYField.getText().trim());
+        } catch (NumberFormatException e) {
+            return DEFAULT_Y;
+        }
+    }
+
     private void renderResults() {
+        int biomeY = currentBiomeY();
         StringBuilder sb = new StringBuilder();
-        for (SlimeResult r : currentResults) sb.append(r.toLine()).append('\n');
+        for (SlimeResult r : currentResults) sb.append(r.toLine(biomeY)).append('\n');
         resultArea.setText(sb.toString());
         resultArea.setCaretPosition(0);
     }
@@ -1064,7 +1098,11 @@ public class NoSlimeFinderFrame extends JFrame {
         try {
             if (p.getProperty("threads") != null) threadsField.setText(p.getProperty("threads"));
             if (p.getProperty("biomeY") != null) biomeYField.setText(p.getProperty("biomeY"));
-            if (p.getProperty("minArea") != null) minAreaField.setText(p.getProperty("minArea"));
+            if (p.getProperty("rangeOuter") != null) rangeOuterField.setText(p.getProperty("rangeOuter"));
+            if (p.getProperty("rangeSquare") != null)
+                rangeSquareCheck.setSelected(Boolean.parseBoolean(p.getProperty("rangeSquare")));
+            if (p.getProperty("rangeExclude24") != null)
+                rangeExclude24Check.setSelected(Boolean.parseBoolean(p.getProperty("rangeExclude24")));
             String mc = p.getProperty("version");
             if (mc != null) selectVersionMc(mc);
             hasSavedAvoidSelection = p.getProperty("avoidBiomes") != null;
@@ -1098,7 +1136,9 @@ public class NoSlimeFinderFrame extends JFrame {
         Properties p = new Properties();
         p.setProperty("threads", threadsField.getText().trim());
         p.setProperty("biomeY", biomeYField.getText().trim());
-        p.setProperty("minArea", minAreaField.getText().trim());
+        p.setProperty("rangeOuter", rangeOuterField.getText().trim());
+        p.setProperty("rangeSquare", String.valueOf(rangeSquareCheck.isSelected()));
+        p.setProperty("rangeExclude24", String.valueOf(rangeExclude24Check.isSelected()));
         p.setProperty("version", selectedMc());
         StringBuilder sb = new StringBuilder();
         for (int id : avoidBiomes) {
@@ -1136,7 +1176,9 @@ public class NoSlimeFinderFrame extends JFrame {
         biomeYLabel.setText(getString("label.biomeY"));
         avoidLabel.setText(getString("label.avoid"));
         biomeButton.setText(getString("button.selectBiomes"));
-        minAreaLabel.setText(getString("label.minArea"));
+        rangeSquareLabel.setText(getString("label.rangeSquare"));
+        rangeOuterLabel.setText(getString("label.rangeOuter"));
+        rangeExclude24Label.setText(getString("label.rangeExclude24"));
         squareSideLabel.setText(getString("label.squareSide"));
         squareSideCheck.setText("");
         minXLabel.setText(getString("label.minX"));

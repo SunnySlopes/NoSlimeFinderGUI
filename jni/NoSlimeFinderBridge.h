@@ -10,10 +10,10 @@ extern "C" {
 /*
  * Class:     com_sunnyslopes_noslimefinder_NoSlimeFinderBridge
  * Method:    slimeSearch
- * Signature: (JIIIIILjava/lang/String;I[III)[I
+ * Signature: (JIIIIILjava/lang/String;I[IIIII)[I
  */
 JNIEXPORT jintArray JNICALL Java_com_sunnyslopes_noslimefinder_NoSlimeFinderBridge_slimeSearch
-  (JNIEnv *, jclass, jlong, jint, jint, jint, jint, jint, jstring, jint, jintArray, jint, jint);
+  (JNIEnv *, jclass, jlong, jint, jint, jint, jint, jint, jstring, jint, jintArray, jint, jint, jint, jint);
 
 /*
  * Class:     com_sunnyslopes_noslimefinder_NoSlimeFinderBridge

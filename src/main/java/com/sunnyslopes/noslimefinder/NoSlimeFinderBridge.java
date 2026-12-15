@@ -102,7 +102,8 @@ public final class NoSlimeFinderBridge {
      */
     public static native int[] slimeSearch(long seed, int minX, int maxX,
         int minZ, int maxZ, int threads, String mcVersion, int biomeY,
-        int[] avoidBiomeIds, int maxResults, int minArea);
+        int[] avoidBiomeIds, int maxResults,
+        int outer, int outerSquare, int excludeInner);
 
     /** Returns entries "id|name", ordered by biome id descending. */
     public static native String[] listBiomes(String mcVersion);

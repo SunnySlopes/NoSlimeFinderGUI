@@ -43,7 +43,8 @@ JNIEXPORT jintArray JNICALL
 Java_com_sunnyslopes_noslimefinder_NoSlimeFinderBridge_slimeSearch
     (JNIEnv *env, jclass, jlong seed, jint minX, jint maxX, jint minZ,
      jint maxZ, jint threads, jstring mcVersion, jint biomeY,
-     jintArray avoidIds, jint maxResults, jint minArea)
+     jintArray avoidIds, jint maxResults,
+     jint outer, jint outerSquare, jint excludeInner)
 {
     std::lock_guard<std::mutex> lock(g_search_mutex);
 
@@ -70,11 +71,14 @@ Java_com_sunnyslopes_noslimefinder_NoSlimeFinderBridge_slimeSearch
     p.threads = threads;
     p.biome_y = biomeY;
     p.max_results = maxResults;
-    p.min_area = minArea;
+    p.min_area = 0; /* GUI never applies an area floor */
     p.candidate_limit = 0;
     p.mc = mc_from_string(env, mcVersion);
     p.avoid_ids = avoid.empty() ? nullptr : avoid.data();
     p.avoid_count = static_cast<int32_t>(avoid.size());
+    p.outer = outer;
+    p.outer_square = outerSquare;
+    p.exclude_inner = excludeInner;
 
     const int rc = noslime_run(&p);
     if (rc != 0)

@@ -26,9 +26,9 @@ public final class SlimeResult {
         return (long) x * x + (long) z * z;
     }
 
-    public String toLine() {
+    public String toLine(int biomeY) {
         return String.format(Locale.ROOT,
-            "/tp %d -64 %d area=%d slime=%d chunks=%d avoid=%d+%d",
-            x, z, area, slime, chunks, avoidX, avoidY);
+            "/tp %d %d %d area=%d slime=%d chunks=%d avoid=%d+%d",
+            x, biomeY, z, area, slime, chunks, avoidX, avoidY);
     }
 }
