@@ -111,26 +111,27 @@ Fixed pipeline (no fast-mode checkbox):
 
 ## 版本 / Game versions
 
-版本下拉固定为 9 组（没有"显示全部版本"按钮）：
+版本下拉固定为 7 档（没有"显示全部版本"按钮），下拉框只显示版本号或版本范围；下表说明列标出该档相对上一档新增的群系：
 
 | 下拉显示 / Label | 代表版本 / Representative | 说明 |
 |---|---|---|
 | `1.18` | `MC_1_18` | 无 deep_dark / mangrove / cherry / pale_garden / sulfur_caves / dappled_forest / ice_caves |
 | `1.19` | `MC_1_19_2` | + deep_dark, mangrove_swamp |
-| `1.20` | `MC_1_19_4` | 群系集合同 1.19 |
-| `1.21~1.21.3` | `MC_1_21_3` | 合并 1.20.6~1.21.3；+ cherry_grove |
-| `1.21.4` | `MC_1_21_4` | + pale_garden；独立 btree21wd |
-| `1.21.5~26.1` | `MC_26_1` | 合并 1.21.5~26.1；btree215 |
-| `26.2` | `MC_26_2` | + sulfur_caves |
-| `26.3` | `MC_26_3` | + dappled_forest |
-| `26.4` | `MC_26_4` | + ice_caves；btree264 |
+| `1.20~1.21.3` | `MC_1_21_3` | 合并 1.20~1.21.3（btree20）；+ cherry_grove |
+| `1.21.4~26.1` | `MC_26_1` | 合并 1.21.4~26.1（btree215）；+ pale_garden |
+| `26.2` | `MC_26_2` | + sulfur_caves；btree262 |
+| `26.3` | `MC_26_3` | + dappled_forest；btree263 |
+| `26.4+` | `MC_NEWEST`（当前即 `MC_26_4`） | + ice_caves；btree264；后续 cubiomes 新增版本时自动跟随最新版 |
 
-- **1.21.4 不能并入 26.1**（实测生成有少量差异）。
-- 默认版本为 `26.4`。
-- 史莱姆区块判定与版本无关；版本只影响群系与避开面积。
+- 默认版本为 `26.4+`。
+- 版本下拉框只影响群系筛选框中的群系选项和 cubiomes 使用的版本：搜索时按所选档位的代表版本生成群系、计算避开面积。
+- 史莱姆区块判定与版本无关，仍由 SlimeOptimizer 负责且未作调整。
+- 旧配置中保存的代表版本会自动归入新档位：`1.19.4` → `1.20~1.21.3`，`1.21.4` → `1.21.4~26.1`，`26.4` → `26.4+`。
 
-- **1.21.4 cannot be merged into 26.1** (small generation differences).
-- Slime-chunk determination is version-independent.
+- The version dropdown has 7 fixed tiers and shows only version numbers/ranges; the notes column lists the biome additions relative to the previous tier.
+- Default version is `26.4+`. `26.4+` resolves to `MC_NEWEST` (currently `MC_26_4`).
+- The dropdown only changes the biome picker options and the cubiomes version used; slime-chunk detection is version-independent and SlimeOptimizer was not modified.
+- Saved representatives from the old 9-tier dropdown are migrated automatically (`1.19.4` → `1.20~1.21.3`, `1.21.4` → `1.21.4~26.1`, `26.4` → `26.4+`).
 
 ## 避开群系 / Biome avoidance
 
@@ -229,7 +230,7 @@ Fixed pipeline (no fast-mode checkbox):
 - 停止会清空本次结果。
 - 默认范围很大；建议先用小范围确认结果与性能。
 - 最低有效面积默认 49000；如果长时间没有结果，可适当降低该阈值。
-- 1.21.4 与 1.21.5 有少量生成差异；`1.21.4` 单独保留。
+- `1.21.4~26.1` 档统一使用 `26.1` 作为 cubiomes 代表版本（1.21.4 与 1.21.5 的少量生成差异不再单独区分）。
 - 粗筛只保留 1000 个候选格、1×1 只取前 200 个，是启发式；如果最优区域在粗筛中被误判，可能被漏掉。
 - 最终结果按 64×64 邻域去重，因此相邻格边界附近不会出现多个几乎相同的点位；去重后结果可能少于 100 条。
 - “192 甜甜圈史莱姆区块 ≤10”是启发式过滤；192 区块在 10% 史莱姆率下期望约 19 个，≤10 属于明显低史莱姆区域，但可能漏掉 11+ 且史莱姆集中在环边缘的区域。
@@ -238,7 +239,7 @@ Fixed pipeline (no fast-mode checkbox):
 - Stopping clears the current results.
 - The default range is very large; test with a smaller range first.
 - The default min area is 49000; lower it if no results appear for a long time.
-- Small generation differences remain between 1.21.4 and 1.21.5; `1.21.4` is kept separate.
+- The `1.21.4~26.1` tier uses `26.1` as its single cubiomes representative; the small 1.21.4 vs 1.21.5 generation differences are no longer split out.
 - The prefilter keeps only 1,000 candidate cells and the 1x1 stage only the top 200; both are heuristic and may miss the true optimum.
 - Final results are deduplicated by 64×64 neighborhood, so near-identical points across cell boundaries are removed; fewer than 100 results may remain.
 - The "≤10 slime chunks in the 192-chunk donut" rule is a heuristic; with a 10% slime rate the expected count is about 19, so ≤10 is a notably low-slime region, but a 11+ region with slimes concentrated at the ring edge can be missed.

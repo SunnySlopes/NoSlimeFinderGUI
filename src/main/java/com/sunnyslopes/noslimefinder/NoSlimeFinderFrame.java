@@ -1120,9 +1120,11 @@ public class NoSlimeFinderFrame extends JFrame {
     }
 
     private void selectVersionMc(String mc) {
+        String canonical = GameVersions.canonicalMc(mc);
+        if (canonical == null) return;
         for (int i = 0; i < versionCombo.getItemCount(); i++) {
             String label = versionCombo.getItemAt(i);
-            if (GameVersions.mcForLabel(label).equals(mc)) {
+            if (GameVersions.mcForLabel(label).equals(canonical)) {
                 updatingVersion = true;
                 versionCombo.setSelectedIndex(i);
                 updatingVersion = false;
